@@ -2,7 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0">
+<meta name="theme-color" content="#0d0c0a">
 <title>Scribz Admin — User Management</title>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=IBM+Plex+Mono:wght@300;400;500&family=Lora:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
 <style>
@@ -588,6 +589,44 @@ td:last-child{padding-right:20px}
 /* Animations */
 @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .fade-in{animation:fadeIn .3s ease both}
+
+/* ── Mobile Admin ── */
+@media(max-width:768px){
+  .adm-gate { padding:16px; }
+  .adm-gate-box { padding:28px 20px;border-radius:14px; }
+  .adm-body { padding:12px; }
+  .adm-top { padding:0 12px;height:52px;padding-top:env(safe-area-inset-top); }
+  .adm-brand-tag { display:none; }
+  .adm-brand-name { font-size:17px; }
+  .adm-nav-link { display:none; }
+  .adm-stats { grid-template-columns:1fr 1fr;gap:10px; }
+  .adm-stat { padding:14px 16px;border-radius:10px; }
+  .adm-stat-num { font-size:28px; }
+  .adm-banner { grid-template-columns:1fr;gap:10px; }
+  .adm-bdiv { display:none; }
+  .adm-sec-head { flex-direction:column;align-items:flex-start;gap:10px; }
+  .adm-actions { flex-wrap:wrap;gap:6px;width:100%; }
+  .adm-search { flex:1; }
+  .adm-search input { width:100%; }
+  /* Table horizontal scroll */
+  .adm-table-wrap { overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:10px; }
+  .adm-table-wrap table { min-width:680px; }
+  .adm-table-wrap th,.adm-table-wrap td { padding:10px 12px;font-size:11px; }
+  /* Modals bottom sheet */
+  .adm-det-overlay { padding:0;align-items:flex-end;padding-bottom:env(safe-area-inset-bottom); }
+  .adm-det-modal { border-radius:18px 18px 0 0;max-height:90vh;overflow-y:auto;width:100%;max-width:100%; }
+  .adm-confirm-box { width:calc(100% - 32px); }
+  .adm-confirm-btns { flex-direction:column;gap:8px; }
+  .adm-confirm-cancel,.adm-confirm-ok { padding:13px; }
+  /* Prevent iOS input zoom */
+  input,select,textarea { font-size:16px!important; }
+  .adm-lock-btn,.adm-refresh-btn { padding:6px 10px; }
+}
+@media(max-width:480px){
+  .adm-stats { grid-template-columns:1fr 1fr; }
+  .adm-banner { display:none; } /* hide on very small */
+  .adm-export-btn span,.adm-refresh-btn span { display:none; }
+}
 </style>
 </head>
 <body>

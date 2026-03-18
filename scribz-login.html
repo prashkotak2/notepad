@@ -2,7 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#3d6b52">
 <title>Scribz — Sign In</title>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=IBM+Plex+Mono:wght@300;400;500&family=Lora:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
 
@@ -531,10 +533,34 @@ body{
 @keyframes toastOut{to{opacity:0;transform:translateX(24px)}}
 
 /* ── Responsive ── */
+
+/* ── Mobile Login ── */
 @media(max-width:768px){
-  .left-panel{display:none}
-  .right-panel{padding:32px 20px}
+  .left-panel { display:none; }
+  .right-panel {
+    padding:env(safe-area-inset-top) 20px env(safe-area-inset-bottom);
+    min-height:100vh;min-height:100dvh;
+    align-items:flex-start;padding-top:max(40px, env(safe-area-inset-top));
+    overflow-y:auto;-webkit-overflow-scrolling:touch;
+  }
+  .auth-box { max-width:100%;width:100%;padding-bottom:40px; }
+  .auth-title { font-size:26px; }
+  .auth-subtitle { font-size:14px; }
+  /* Prevent iOS zoom on input focus */
+  .f-input-l, input, select, textarea { font-size:16px!important; }
+  .google-btn { padding:14px 16px; }
+  .submit-btn { padding:14px; }
+  .success-box { padding:20px 0; }
 }
+@media(max-width:420px){
+  .right-panel { padding-left:16px;padding-right:16px; }
+  .auth-title { font-size:22px; }
+  /* Stack name fields */
+  div[style*="grid-template-columns:1fr 1fr"] {
+    grid-template-columns:1fr!important;
+  }
+}
+
 </style>
 </head>
 <body>
