@@ -1,0 +1,1203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Scribz Admin — User Management</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=IBM+Plex+Mono:wght@300;400;500&family=Lora:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{height:100%}
+body{
+  font-family:'Lora',Georgia,serif;
+  background:#0d0c0a;
+  color:#e8e0d0;
+  min-height:100vh;
+}
+
+:root{
+  --bg:#0d0c0a;
+  --bg2:#131109;
+  --bg3:#1a1814;
+  --bg4:#22201a;
+  --bg5:#2a2720;
+  --parchment:#f7f3ed;
+  --ink:#1c1a17;
+  --amber:#e8a135;
+  --amber2:#f0b84a;
+  --amber-faint:rgba(232,161,53,.09);
+  --amber-faint2:rgba(232,161,53,.16);
+  --sage:#4f8a6a;
+  --sage3:#6aaa84;
+  --sage-faint:rgba(79,138,106,.1);
+  --terracotta:#c4614a;
+  --terra-faint:rgba(196,97,74,.1);
+  --sky:#4a7aaa;
+  --border:rgba(255,255,255,.07);
+  --border2:rgba(255,255,255,.12);
+  --text:rgba(232,224,208,.9);
+  --text2:rgba(232,224,208,.6);
+  --text3:rgba(232,224,208,.35);
+  --text4:rgba(232,224,208,.2);
+}
+
+/* Scrollbar */
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,.1);border-radius:3px}
+
+/* ══════════════════
+   ADMIN GATE
+══════════════════ */
+.gate{
+  position:fixed;inset:0;z-index:999;
+  background:#0d0c0a;
+  display:flex;align-items:center;justify-content:center;
+  padding:20px;
+  transition:opacity .4s ease;
+}
+.gate.hidden{opacity:0;pointer-events:none}
+.gate-box{
+  background:var(--bg3);
+  border:1px solid var(--border2);
+  border-radius:16px;
+  padding:40px 36px;
+  width:100%;max-width:380px;
+  box-shadow:0 32px 80px rgba(0,0,0,.6);
+  text-align:center;
+  animation:gateIn .5s cubic-bezier(.34,1.56,.64,1) both;
+}
+@keyframes gateIn{from{opacity:0;transform:scale(.92) translateY(20px)}to{opacity:1;transform:none}}
+.gate-icon{
+  width:60px;height:60px;border-radius:14px;
+  background:linear-gradient(135deg,var(--amber),#c47d1a);
+  display:flex;align-items:center;justify-content:center;
+  margin:0 auto 20px;
+  box-shadow:0 6px 24px rgba(232,161,53,.3);
+}
+.gate-title{
+  font-family:'Cormorant Garamond',serif;
+  font-size:24px;font-weight:600;color:var(--parchment);
+  margin-bottom:6px;
+}
+.gate-sub{
+  font-family:'IBM Plex Mono',monospace;font-size:10px;
+  letter-spacing:.1em;text-transform:uppercase;
+  color:var(--text3);margin-bottom:28px;
+}
+.gate-input-wrap{
+  position:relative;margin-bottom:16px;text-align:left;
+}
+.gate-label{
+  font-family:'IBM Plex Mono',monospace;font-size:9.5px;
+  letter-spacing:.12em;text-transform:uppercase;
+  color:var(--text3);display:block;margin-bottom:7px;
+}
+.gate-input{
+  width:100%;background:var(--bg4);
+  border:1.5px solid var(--border2);border-radius:9px;
+  padding:11px 44px 11px 14px;
+  color:var(--text);outline:none;
+  font-family:'IBM Plex Mono',monospace;font-size:13px;
+  letter-spacing:.06em;
+  transition:border-color .2s,box-shadow .2s;
+}
+.gate-input:focus{
+  border-color:var(--amber);
+  box-shadow:0 0 0 3px rgba(232,161,53,.12);
+}
+.gate-input.error{border-color:var(--terracotta)}
+.gate-pw-toggle{
+  position:absolute;right:12px;top:50%;transform:translateY(-50%);
+  background:none;border:none;cursor:pointer;
+  color:var(--text3);font-size:14px;padding:4px;
+  transition:color .15s;line-height:1;
+}
+.gate-pw-toggle:hover{color:var(--text2)}
+.gate-btn{
+  width:100%;background:var(--amber);color:var(--bg);
+  border:none;border-radius:9px;
+  padding:12px;cursor:pointer;
+  font-family:'IBM Plex Mono',monospace;font-size:11.5px;
+  letter-spacing:.1em;text-transform:uppercase;font-weight:500;
+  transition:background .18s,transform .12s,box-shadow .18s;
+  box-shadow:0 3px 14px rgba(232,161,53,.3);
+}
+.gate-btn:hover{background:var(--amber2);transform:translateY(-1px);box-shadow:0 5px 18px rgba(232,161,53,.4)}
+.gate-btn:active{transform:translateY(0)}
+.gate-error{
+  font-family:'IBM Plex Mono',monospace;font-size:10px;
+  color:var(--terracotta);text-align:center;
+  margin-top:10px;display:none;
+}
+.gate-error.show{display:block}
+.gate-hint{
+  font-family:'IBM Plex Mono',monospace;font-size:9px;
+  color:var(--text4);margin-top:18px;
+  letter-spacing:.04em;line-height:1.7;
+}
+.gate-hint b{color:var(--amber);font-weight:500}
+
+/* ══════════════════
+   ADMIN LAYOUT
+══════════════════ */
+.admin-wrap{display:none;min-height:100vh;flex-direction:column}
+.admin-wrap.show{display:flex}
+
+/* Topbar */
+.admin-top{
+  background:var(--bg2);
+  border-bottom:1px solid var(--border);
+  padding:0 28px;
+  height:58px;
+  display:flex;align-items:center;justify-content:space-between;
+  gap:16px;
+  position:sticky;top:0;z-index:100;
+}
+.admin-brand{
+  display:flex;align-items:center;gap:10px;
+}
+.admin-brand-logo{
+  width:34px;height:34px;border-radius:9px;
+  background:linear-gradient(135deg,var(--sage),var(--sage3));
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 3px 12px rgba(79,138,106,.3);
+}
+.admin-brand-name{
+  font-family:'Cormorant Garamond',serif;
+  font-size:20px;font-weight:600;color:var(--parchment);
+  letter-spacing:.04em;
+}
+.admin-brand-tag{
+  font-family:'IBM Plex Mono',monospace;font-size:8.5px;
+  letter-spacing:.14em;text-transform:uppercase;
+  color:var(--amber);
+  background:var(--amber-faint);border:1px solid rgba(232,161,53,.2);
+  padding:2px 8px;border-radius:20px;
+}
+.admin-top-right{display:flex;align-items:center;gap:10px}
+.admin-nav-link{
+  font-family:'IBM Plex Mono',monospace;font-size:10px;
+  letter-spacing:.06em;text-transform:uppercase;
+  color:var(--text3);text-decoration:none;
+  padding:6px 10px;border-radius:6px;
+  transition:background .15s,color .15s;
+}
+.admin-nav-link:hover{background:rgba(255,255,255,.05);color:var(--text2)}
+.admin-logout-btn{
+  display:flex;align-items:center;gap:6px;
+  background:var(--terra-faint);
+  border:1px solid rgba(196,97,74,.2);
+  border-radius:8px;padding:6px 12px;
+  font-family:'IBM Plex Mono',monospace;font-size:10.5px;
+  letter-spacing:.06em;text-transform:uppercase;
+  color:var(--terracotta);cursor:pointer;
+  transition:background .15s,border-color .15s;
+}
+.admin-logout-btn:hover{background:rgba(196,97,74,.18);border-color:var(--terracotta)}
+.refresh-btn{
+  display:flex;align-items:center;gap:6px;
+  background:none;border:1px solid var(--border2);
+  border-radius:8px;padding:6px 12px;
+  font-family:'IBM Plex Mono',monospace;font-size:10.5px;
+  letter-spacing:.06em;text-transform:uppercase;
+  color:var(--text2);cursor:pointer;
+  transition:background .15s,color .15s;
+}
+.refresh-btn:hover{background:rgba(255,255,255,.05);color:var(--text)}
+
+/* Main body */
+.admin-body{flex:1;padding:28px;max-width:1280px;width:100%;margin:0 auto}
+
+/* Storage info banner */
+.storage-banner{
+  background:var(--bg3);border:1px solid var(--border);
+  border-radius:13px;padding:20px 24px;
+  margin-bottom:26px;
+  display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;
+}
+@media(max-width:700px){.storage-banner{grid-template-columns:1fr}}
+.storage-item{display:flex;flex-direction:column;gap:5px}
+.storage-item-label{
+  font-family:'IBM Plex Mono',monospace;font-size:9px;
+  letter-spacing:.16em;text-transform:uppercase;color:var(--text3);
+}
+.storage-item-val{
+  font-family:'IBM Plex Mono',monospace;font-size:12px;
+  color:var(--amber);word-break:break-all;
+}
+.storage-item-desc{
+  font-family:'IBM Plex Mono',monospace;font-size:9.5px;
+  color:var(--text3);line-height:1.6;
+}
+.storage-divider{
+  width:1px;background:var(--border);
+  margin:0;
+}
+
+/* Stats row */
+.stats-row{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:14px;
+  margin-bottom:26px;
+}
+@media(max-width:900px){.stats-row{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:500px){.stats-row{grid-template-columns:1fr 1fr}}
+.stat-card{
+  background:var(--bg3);border:1px solid var(--border);
+  border-radius:12px;padding:18px 20px;
+  transition:border-color .15s;
+}
+.stat-card:hover{border-color:var(--border2)}
+.stat-num{
+  font-family:'Cormorant Garamond',serif;
+  font-size:36px;font-weight:600;
+  line-height:1;margin-bottom:6px;
+}
+.stat-num.amber{color:var(--amber)}
+.stat-num.sage{color:var(--sage3)}
+.stat-num.sky{color:var(--sky)}
+.stat-num.terra{color:var(--terracotta)}
+.stat-label{
+  font-family:'IBM Plex Mono',monospace;font-size:9.5px;
+  letter-spacing:.1em;text-transform:uppercase;color:var(--text3);
+}
+
+/* Section header */
+.section-head{
+  display:flex;align-items:center;justify-content:space-between;
+  gap:12px;margin-bottom:16px;flex-wrap:wrap;
+}
+.section-title{
+  font-family:'Cormorant Garamond',serif;
+  font-size:20px;font-weight:600;color:var(--parchment);
+  display:flex;align-items:center;gap:10px;
+}
+.section-title-dot{
+  width:8px;height:8px;border-radius:50%;
+  background:var(--amber);flex-shrink:0;
+}
+.section-actions{display:flex;align-items:center;gap:8px}
+.search-bar{
+  display:flex;align-items:center;gap:8px;
+  background:var(--bg3);border:1px solid var(--border2);
+  border-radius:8px;padding:7px 12px;
+  transition:border-color .2s;
+}
+.search-bar:focus-within{border-color:var(--amber)}
+.search-bar input{
+  border:none;background:transparent;outline:none;
+  font-family:'IBM Plex Mono',monospace;font-size:11.5px;
+  color:var(--text);width:180px;
+}
+.search-bar input::placeholder{color:var(--text4)}
+.export-btn{
+  display:flex;align-items:center;gap:6px;
+  background:var(--sage-faint);border:1px solid rgba(79,138,106,.2);
+  border-radius:8px;padding:7px 14px;
+  font-family:'IBM Plex Mono',monospace;font-size:10.5px;
+  letter-spacing:.06em;text-transform:uppercase;
+  color:var(--sage3);cursor:pointer;
+  transition:background .15s,border-color .15s;
+}
+.export-btn:hover{background:rgba(79,138,106,.18);border-color:var(--sage3)}
+
+/* Table */
+.table-wrap{
+  background:var(--bg3);border:1px solid var(--border);
+  border-radius:13px;overflow:hidden;
+  box-shadow:0 4px 24px rgba(0,0,0,.3);
+}
+table{width:100%;border-collapse:collapse}
+thead{background:var(--bg4);border-bottom:1px solid var(--border)}
+th{
+  font-family:'IBM Plex Mono',monospace;font-size:9px;
+  letter-spacing:.14em;text-transform:uppercase;
+  color:var(--text3);padding:12px 16px;text-align:left;
+  font-weight:400;white-space:nowrap;
+}
+th:first-child{padding-left:20px}
+th:last-child{padding-right:20px}
+tbody tr{
+  border-bottom:1px solid var(--border);
+  transition:background .12s;
+}
+tbody tr:last-child{border-bottom:none}
+tbody tr:hover{background:rgba(255,255,255,.025)}
+td{
+  padding:13px 16px;
+  font-family:'IBM Plex Mono',monospace;font-size:11.5px;
+  color:var(--text2);vertical-align:middle;
+}
+td:first-child{padding-left:20px}
+td:last-child{padding-right:20px}
+
+.user-row-avatar{
+  width:32px;height:32px;border-radius:50%;
+  display:inline-flex;align-items:center;justify-content:center;
+  font-family:'Cormorant Garamond',serif;font-size:14px;font-weight:600;
+  color:#fff;flex-shrink:0;overflow:hidden;
+  background:linear-gradient(135deg,var(--sage),var(--sage3));
+  vertical-align:middle;margin-right:10px;
+}
+.user-row-avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.user-name-cell{
+  display:flex;align-items:center;gap:0;
+}
+.user-full-name{color:var(--text);font-size:12px}
+
+.provider-badge{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:3px 9px;border-radius:20px;
+  font-size:9.5px;font-family:'IBM Plex Mono',monospace;
+  letter-spacing:.06em;font-weight:500;
+}
+.provider-google{
+  background:rgba(66,133,244,.12);color:#6aabf7;
+  border:1px solid rgba(66,133,244,.2);
+}
+.provider-email{
+  background:var(--sage-faint);color:var(--sage3);
+  border:1px solid rgba(79,138,106,.2);
+}
+.provider-demo{
+  background:var(--amber-faint);color:var(--amber);
+  border:1px solid rgba(232,161,53,.2);
+}
+
+.status-badge{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:3px 9px;border-radius:20px;
+  font-size:9.5px;font-family:'IBM Plex Mono',monospace;
+}
+.status-active{
+  background:rgba(106,170,132,.1);color:var(--sage3);
+  border:1px solid rgba(106,170,132,.2);
+}
+.status-inactive{
+  background:rgba(255,255,255,.04);color:var(--text3);
+  border:1px solid var(--border);
+}
+
+.hash-val{
+  font-family:'IBM Plex Mono',monospace;font-size:10.5px;
+  color:var(--text4);letter-spacing:.04em;
+  max-width:100px;overflow:hidden;text-overflow:ellipsis;
+  white-space:nowrap;display:inline-block;vertical-align:middle;
+  cursor:help;
+  border-bottom:1px dashed var(--text4);
+}
+
+.td-actions{display:flex;align-items:center;gap:6px}
+.act-btn{
+  background:none;border:1px solid var(--border);
+  border-radius:6px;padding:4px 9px;cursor:pointer;
+  font-family:'IBM Plex Mono',monospace;font-size:9.5px;
+  color:var(--text3);transition:all .12s;
+  text-transform:uppercase;letter-spacing:.05em;
+}
+.act-btn:hover{border-color:var(--border2);color:var(--text2);background:rgba(255,255,255,.04)}
+.act-btn.danger:hover{border-color:var(--terracotta);color:var(--terracotta);background:var(--terra-faint)}
+.act-btn.primary:hover{border-color:var(--amber);color:var(--amber);background:var(--amber-faint)}
+
+.empty-table{
+  padding:60px 20px;text-align:center;
+}
+.empty-table-icon{font-size:40px;opacity:.2;margin-bottom:14px}
+.empty-table-h{
+  font-family:'Cormorant Garamond',serif;font-size:20px;
+  color:var(--text2);margin-bottom:6px;
+}
+.empty-table-p{
+  font-family:'IBM Plex Mono',monospace;font-size:10.5px;
+  color:var(--text3);line-height:1.7;
+}
+
+/* Raw data section */
+.raw-section{margin-top:28px}
+.raw-toggle-btn{
+  display:flex;align-items:center;gap:8px;
+  background:none;border:1px solid var(--border);
+  border-radius:8px;padding:8px 16px;
+  font-family:'IBM Plex Mono',monospace;font-size:10.5px;
+  letter-spacing:.07em;text-transform:uppercase;
+  color:var(--text3);cursor:pointer;
+  transition:all .15s;
+}
+.raw-toggle-btn:hover{border-color:var(--border2);color:var(--text2)}
+.raw-block{
+  display:none;margin-top:12px;
+  background:var(--bg);border:1px solid var(--border);
+  border-radius:10px;padding:18px 20px;
+  font-family:'IBM Plex Mono',monospace;font-size:11px;
+  color:var(--text2);line-height:1.75;
+  overflow-x:auto;
+  white-space:pre;
+  max-height:320px;overflow-y:auto;
+}
+.raw-block.show{display:block}
+
+/* User detail modal */
+.detail-overlay{
+  position:fixed;inset:0;z-index:800;
+  background:rgba(0,0,0,.7);backdrop-filter:blur(6px);
+  display:flex;align-items:center;justify-content:center;
+  padding:20px;
+  opacity:0;pointer-events:none;transition:opacity .2s;
+}
+.detail-overlay.open{opacity:1;pointer-events:all}
+.detail-modal{
+  background:var(--bg3);border:1px solid var(--border2);
+  border-radius:16px;width:100%;max-width:480px;
+  box-shadow:0 32px 80px rgba(0,0,0,.6);
+  transform:translateY(16px) scale(.97);
+  transition:transform .25s cubic-bezier(.34,1.56,.64,1);
+  overflow:hidden;
+}
+.detail-overlay.open .detail-modal{transform:none}
+.detail-modal-head{
+  background:var(--bg4);padding:20px 24px;
+  display:flex;align-items:center;gap:14px;
+  border-bottom:1px solid var(--border);
+}
+.detail-modal-avatar{
+  width:48px;height:48px;border-radius:50%;
+  background:linear-gradient(135deg,var(--sage),var(--sage3));
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:600;
+  color:#fff;overflow:hidden;flex-shrink:0;
+}
+.detail-modal-avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.detail-modal-name{
+  font-family:'Cormorant Garamond',serif;
+  font-size:20px;font-weight:600;color:var(--parchment);
+}
+.detail-modal-email{
+  font-family:'IBM Plex Mono',monospace;font-size:10px;
+  color:var(--text3);margin-top:2px;
+}
+.dm-x{
+  margin-left:auto;background:rgba(255,255,255,.06);
+  border:1px solid var(--border);border-radius:7px;
+  width:30px;height:30px;display:flex;align-items:center;
+  justify-content:center;cursor:pointer;color:var(--text3);
+  font-size:16px;transition:all .15s;flex-shrink:0;
+}
+.dm-x:hover{background:rgba(255,255,255,.1);color:var(--text)}
+.detail-modal-body{padding:22px 24px}
+.dm-row{
+  display:flex;align-items:flex-start;justify-content:space-between;
+  gap:14px;padding:10px 0;
+  border-bottom:1px solid var(--border);
+}
+.dm-row:last-child{border-bottom:none}
+.dm-key{
+  font-family:'IBM Plex Mono',monospace;font-size:9.5px;
+  letter-spacing:.1em;text-transform:uppercase;color:var(--text3);
+  flex-shrink:0;padding-top:2px;min-width:110px;
+}
+.dm-val{
+  font-family:'IBM Plex Mono',monospace;font-size:11.5px;
+  color:var(--text);text-align:right;word-break:break-all;
+}
+.detail-modal-foot{
+  padding:14px 24px;border-top:1px solid var(--border);
+  display:flex;justify-content:flex-end;gap:8px;
+}
+.dm-del-btn{
+  background:var(--terra-faint);color:var(--terracotta);
+  border:1px solid rgba(196,97,74,.25);border-radius:8px;
+  padding:9px 18px;cursor:pointer;
+  font-family:'IBM Plex Mono',monospace;font-size:10.5px;
+  letter-spacing:.07em;text-transform:uppercase;
+  transition:background .15s;
+}
+.dm-del-btn:hover{background:rgba(196,97,74,.22)}
+.dm-close-btn{
+  background:rgba(255,255,255,.06);color:var(--text2);
+  border:1px solid var(--border2);border-radius:8px;
+  padding:9px 18px;cursor:pointer;
+  font-family:'IBM Plex Mono',monospace;font-size:10.5px;
+  letter-spacing:.07em;text-transform:uppercase;
+  transition:background .15s;
+}
+.dm-close-btn:hover{background:rgba(255,255,255,.1)}
+
+/* Toast */
+.toast-wrap{
+  position:fixed;bottom:22px;right:22px;z-index:9999;
+  display:flex;flex-direction:column;gap:8px;pointer-events:none;
+}
+.toast{
+  background:var(--bg3);border:1px solid var(--border2);
+  border-radius:10px;padding:11px 16px;
+  font-family:'IBM Plex Mono',monospace;font-size:11px;
+  color:var(--text);box-shadow:0 8px 28px rgba(0,0,0,.5);
+  display:flex;align-items:center;gap:9px;
+  border-left:3px solid var(--amber);min-width:220px;
+  pointer-events:all;
+  animation:toastIn .28s cubic-bezier(.34,1.56,.64,1) both;
+}
+.toast.ok{border-left-color:var(--sage3)}
+.toast.err{border-left-color:var(--terracotta)}
+@keyframes toastIn{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:none}}
+@keyframes toastOut{to{opacity:0;transform:translateX(20px)}}
+
+/* Confirm dialog */
+.confirm-overlay{
+  position:fixed;inset:0;z-index:900;
+  background:rgba(0,0,0,.75);backdrop-filter:blur(4px);
+  display:flex;align-items:center;justify-content:center;
+  padding:20px;opacity:0;pointer-events:none;transition:opacity .18s;
+}
+.confirm-overlay.open{opacity:1;pointer-events:all}
+.confirm-box{
+  background:var(--bg3);border:1px solid var(--border2);
+  border-radius:14px;padding:28px;max-width:340px;width:100%;
+  text-align:center;
+  box-shadow:0 24px 60px rgba(0,0,0,.5);
+  transform:scale(.95);transition:transform .22s cubic-bezier(.34,1.56,.64,1);
+}
+.confirm-overlay.open .confirm-box{transform:scale(1)}
+.confirm-icon{font-size:32px;margin-bottom:14px}
+.confirm-title{
+  font-family:'Cormorant Garamond',serif;font-size:20px;
+  font-weight:600;color:var(--parchment);margin-bottom:8px;
+}
+.confirm-msg{
+  font-family:'IBM Plex Mono',monospace;font-size:10.5px;
+  color:var(--text3);line-height:1.65;margin-bottom:22px;
+}
+.confirm-btns{display:flex;gap:10px}
+.confirm-cancel{
+  flex:1;background:rgba(255,255,255,.05);color:var(--text2);
+  border:1px solid var(--border2);border-radius:8px;padding:10px;
+  cursor:pointer;font-family:'IBM Plex Mono',monospace;
+  font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;
+  transition:background .15s;
+}
+.confirm-cancel:hover{background:rgba(255,255,255,.09)}
+.confirm-ok{
+  flex:1;background:var(--terracotta);color:#fff;
+  border:none;border-radius:8px;padding:10px;cursor:pointer;
+  font-family:'IBM Plex Mono',monospace;font-size:10.5px;
+  letter-spacing:.07em;text-transform:uppercase;
+  transition:background .15s;box-shadow:0 3px 12px rgba(196,97,74,.3);
+}
+.confirm-ok:hover{background:#c96040}
+
+/* Animations */
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.fade-in{animation:fadeIn .3s ease both}
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════
+   ADMIN PASSWORD GATE
+══════════════════════════ -->
+<div class="gate" id="gate">
+  <div class="gate-box">
+    <div class="gate-icon">
+      <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+        <rect x="5" y="12" width="18" height="13" rx="2.5" stroke="#0d0c0a" stroke-width="1.8"/>
+        <path d="M9 12V9a5 5 0 0110 0v3" stroke="#0d0c0a" stroke-width="1.8" stroke-linecap="round"/>
+        <circle cx="14" cy="18.5" r="1.8" fill="#0d0c0a"/>
+      </svg>
+    </div>
+    <div class="gate-title">Admin Access</div>
+    <div class="gate-sub">Scribz · User Management</div>
+
+    <div class="gate-input-wrap">
+      <label class="gate-label">Admin Password</label>
+      <input class="gate-input" id="gateInput" type="password"
+             placeholder="Enter admin password"
+             onkeydown="if(event.key==='Enter')attemptGate()"/>
+      <button class="gate-pw-toggle" onclick="toggleGatePw(this)">👁</button>
+    </div>
+    <button class="gate-btn" onclick="attemptGate()">
+      Enter Dashboard
+    </button>
+    <div class="gate-error" id="gateError">Incorrect password. Please try again.</div>
+
+    <div class="gate-hint">
+      Default password: <b>admin123</b><br>
+      Change it by editing <b>ADMIN_PASSWORD</b> in the source
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════
+   ADMIN DASHBOARD
+══════════════════════════ -->
+<div class="admin-wrap" id="adminWrap">
+
+  <!-- Topbar -->
+  <div class="admin-top">
+    <div class="admin-brand">
+      <div class="admin-brand-logo">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+          <rect x="2.5" y="1.5" width="13" height="15" rx="2" stroke="#fdfaf6" stroke-width="1.4"/>
+          <path d="M5.5 6h7M5.5 9h7M5.5 12h4.5" stroke="#fdfaf6" stroke-width="1.2" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <span class="admin-brand-name">Scribz</span>
+      <span class="admin-brand-tag">Admin</span>
+    </div>
+    <div class="admin-top-right">
+      <a href="scribz-login.html" class="admin-nav-link">← Login Page</a>
+      <a href="scribz-app.html" class="admin-nav-link">App →</a>
+      <button class="refresh-btn" onclick="loadData()">
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M10.5 6A4.5 4.5 0 112.3 3M1.5 1v2.5H4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Refresh
+      </button>
+      <button class="admin-logout-btn" onclick="adminLogout()">
+        <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M4.5 1.5H2.5a1 1 0 00-1 1v8a1 1 0 001 1h2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M8.5 9L11 6.5 8.5 4M11 6.5H5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Lock
+      </button>
+    </div>
+  </div>
+
+  <!-- Body -->
+  <div class="admin-body">
+
+    <!-- Storage info banner -->
+    <div class="storage-banner fade-in">
+      <div class="storage-item">
+        <div class="storage-item-label">📦 Primary Users Key</div>
+        <div class="storage-item-val">scribz_email_users</div>
+        <div class="storage-item-desc">localStorage key that stores all email-registered users as a JSON object keyed by email address. Contains: id, name, email, hashed password, createdAt.</div>
+      </div>
+      <div class="storage-divider"></div>
+      <div class="storage-item">
+        <div class="storage-item-label">🔑 Active Session Key</div>
+        <div class="storage-item-val">scribz_user</div>
+        <div class="storage-item-desc">localStorage key for the currently logged-in user session (any provider). Contains: id, name, email, picture, provider, loginAt. Cleared on logout.</div>
+      </div>
+      <div class="storage-divider"></div>
+      <div class="storage-item">
+        <div class="storage-item-label">🗄️ App Data Key</div>
+        <div class="storage-item-val">scribz3_&lt;userId&gt;</div>
+        <div class="storage-item-desc">Per-user data keys: <b style="color:var(--amber)">scribz3_&lt;userId&gt;</b> — each user gets their own isolated workspace. Also: scribz_profile_registry for the Switch Profile list.</div>
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-row fade-in">
+      <div class="stat-card">
+        <div class="stat-num amber" id="statTotal">0</div>
+        <div class="stat-label">Total Users</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num sage" id="statEmail">0</div>
+        <div class="stat-label">Email Registrations</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num sky" id="statGoogle">0</div>
+        <div class="stat-label">Google Sign-Ins</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" style="color:var(--text2)" id="statActive">—</div>
+        <div class="stat-label">Currently Logged In</div>
+      </div>
+    </div>
+
+    <!-- Users table -->
+    <div class="section-head fade-in">
+      <div class="section-title">
+        <span class="section-title-dot"></span>
+        Registered Users
+      </div>
+      <div class="section-actions">
+        <div class="search-bar">
+          <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><circle cx="5.5" cy="5.5" r="4" stroke="rgba(232,224,208,.3)" stroke-width="1.5"/><path d="M9 9l2.5 2.5" stroke="rgba(232,224,208,.3)" stroke-width="1.5" stroke-linecap="round"/></svg>
+          <input id="userSearch" placeholder="Search users…" oninput="filterTable()"/>
+        </div>
+        <button class="export-btn" onclick="exportCSV()">
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M6 1v7M3.5 5.5L6 8l2.5-2.5M2 10h8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Export CSV
+        </button>
+      </div>
+    </div>
+
+    <div class="table-wrap fade-in">
+      <table id="usersTable">
+        <thead>
+          <tr>
+            <th>User</th>
+            <th>Email</th>
+            <th>Provider</th>
+            <th>Data Key</th>
+            <th>Notes / Pages</th>
+            <th>Registered</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="usersTableBody"></tbody>
+      </table>
+    </div>
+
+    <!-- Raw data toggle -->
+    <div class="raw-section fade-in">
+      <button class="raw-toggle-btn" onclick="toggleRaw()">
+        <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M2 4l3 3-3 3M7 10h4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span id="rawBtnLabel">Show Raw localStorage Data</span>
+      </button>
+      <div class="raw-block" id="rawBlock"></div>
+    </div>
+
+  </div><!-- /admin-body -->
+</div><!-- /admin-wrap -->
+
+<!-- USER DETAIL MODAL -->
+<div class="detail-overlay" id="detailOverlay" onclick="if(event.target===this)closeDetail()">
+  <div class="detail-modal">
+    <div class="detail-modal-head">
+      <div class="detail-modal-avatar" id="dmAvatar">?</div>
+      <div>
+        <div class="detail-modal-name" id="dmName">—</div>
+        <div class="detail-modal-email" id="dmEmail">—</div>
+      </div>
+      <button class="dm-x" onclick="closeDetail()">✕</button>
+    </div>
+    <div class="detail-modal-body" id="dmBody"></div>
+    <div class="detail-modal-foot">
+      <button class="dm-del-btn" id="dmDelBtn">Delete User</button>
+      <button class="dm-close-btn" onclick="closeDetail()">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- CONFIRM DIALOG -->
+<div class="confirm-overlay" id="confirmOverlay">
+  <div class="confirm-box">
+    <div class="confirm-icon" id="confirmIcon">⚠️</div>
+    <div class="confirm-title" id="confirmTitle">Are you sure?</div>
+    <div class="confirm-msg" id="confirmMsg"></div>
+    <div class="confirm-btns">
+      <button class="confirm-cancel" onclick="closeConfirm()">Cancel</button>
+      <button class="confirm-ok" id="confirmOk">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOASTS -->
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script>
+// ══════════════════════════════════════════
+//  CONFIGURATION
+// ══════════════════════════════════════════
+const ADMIN_PASSWORD = 'admin123'; // ← Change this!
+
+// LocalStorage keys (must match scribz-login.html)
+const KEYS = {
+  EMAIL_USERS       : 'scribz_email_users',    // all email-registered users
+  SESSION           : 'scribz_user',            // active session
+  PROFILE_REGISTRY  : 'scribz_profile_registry', // all profiles (incl. OAuth)
+  // App data is now per-user: 'scribz3_<userId>'
+};
+
+// ══════════════════════════════════════════
+//  GATE
+// ══════════════════════════════════════════
+let adminAuthed = false;
+
+function attemptGate(){
+  const val = document.getElementById('gateInput').value;
+  const err = document.getElementById('gateError');
+  if(val === ADMIN_PASSWORD){
+    err.classList.remove('show');
+    document.getElementById('gate').classList.add('hidden');
+    setTimeout(()=>{
+      document.getElementById('gate').style.display='none';
+      document.getElementById('adminWrap').classList.add('show');
+    },400);
+    adminAuthed = true;
+    loadData();
+  } else {
+    document.getElementById('gateInput').classList.add('error');
+    err.classList.add('show');
+    document.getElementById('gateInput').value='';
+    document.getElementById('gateInput').focus();
+    setTimeout(()=>document.getElementById('gateInput').classList.remove('error'),1200);
+  }
+}
+
+function toggleGatePw(btn){
+  const inp = document.getElementById('gateInput');
+  const show = inp.type==='password';
+  inp.type = show?'text':'password';
+  btn.textContent = show?'🙈':'👁';
+}
+
+function adminLogout(){
+  adminAuthed = false;
+  document.getElementById('adminWrap').classList.remove('show');
+  document.getElementById('gate').style.display='flex';
+  document.getElementById('gate').classList.remove('hidden');
+  document.getElementById('gateInput').value='';
+}
+
+document.getElementById('gateInput').addEventListener('keydown',e=>{
+  if(e.key==='Enter')attemptGate();
+});
+
+// ══════════════════════════════════════════
+//  DATA LOADING
+// ══════════════════════════════════════════
+let allUsers = []; // combined email + session-reconstructed Google users
+let filteredUsers = [];
+
+function loadData(){
+  allUsers = [];
+
+  // 1. Email-registered users (from scribz_email_users)
+  try{
+    const raw = localStorage.getItem(KEYS.EMAIL_USERS);
+    if(raw){
+      const obj = JSON.parse(raw);
+      Object.entries(obj).forEach(([email, u])=>{
+        allUsers.push({
+          id: u.id||'—',
+          name: u.name||'Unknown',
+          email,
+          provider: 'email',
+          passwordHash: u.password||'—',
+          createdAt: u.createdAt||null,
+          picture: null,
+          _raw: u,
+        });
+      });
+    }
+  }catch(e){}
+
+  // 2. Profile registry (OAuth/Google/demo users)
+  try{
+    const reg = JSON.parse(localStorage.getItem(KEYS.PROFILE_REGISTRY)||'[]');
+    reg.forEach(p=>{
+      if(!allUsers.find(u=>u.email===p.email)){
+        allUsers.push({
+          id: p.id||'—',
+          name: p.name||'Unknown',
+          email: p.email||'—',
+          provider: p.provider||'google',
+          passwordHash: 'N/A (OAuth)',
+          createdAt: p.createdAt||null,
+          picture: p.picture||null,
+          _raw: p,
+        });
+      }
+    });
+  }catch(e){}
+
+  // 3. Enrich with per-user note/page counts
+  allUsers.forEach(u=>{
+    try{
+      const dataKey = 'scribz3_'+u.id;
+      const d = JSON.parse(localStorage.getItem(dataKey)||'{}');
+      u.noteCount = (d.notes||[]).length;
+      u.pageCount = (d.pages||[]).length;
+      u.reminderCount = (d.reminders||[]).length;
+      u.dataKey = dataKey;
+    }catch(e){ u.noteCount=0; u.pageCount=0; u.reminderCount=0; }
+  });
+
+  // 4. Current active session
+  let sessionUser = null;
+  try{
+    const s = localStorage.getItem(KEYS.SESSION);
+    if(s){
+      sessionUser = JSON.parse(s);
+      const exists = allUsers.find(u=>u.email===sessionUser.email);
+      if(!exists){
+        allUsers.push({
+          id: sessionUser.id||'—',
+          name: sessionUser.name||'Unknown',
+          email: sessionUser.email||'—',
+          provider: sessionUser.provider||'google',
+          passwordHash: 'N/A (OAuth)',
+          createdAt: sessionUser.loginAt||null,
+          picture: sessionUser.picture||null,
+          noteCount:0, pageCount:0, reminderCount:0,
+          _raw: sessionUser,
+        });
+      }
+    }
+  }catch(e){}
+
+  // Stats
+  const emailCount = allUsers.filter(u=>u.provider==='email').length;
+  const googleCount = allUsers.filter(u=>u.provider==='google'||u.provider==='demo').length;
+  document.getElementById('statTotal').textContent = allUsers.length;
+  document.getElementById('statEmail').textContent = emailCount;
+  document.getElementById('statGoogle').textContent = googleCount;
+  document.getElementById('statActive').textContent = sessionUser
+    ? sessionUser.name.split(' ')[0]
+    : 'None';
+
+  filteredUsers = [...allUsers];
+  renderTable(filteredUsers, sessionUser);
+  updateRaw();
+}
+
+function renderTable(users, sessionUser){
+  const body = document.getElementById('usersTableBody');
+  if(!users.length){
+    body.innerHTML = `<tr><td colspan="7">
+      <div class="empty-table">
+        <div class="empty-table-icon">👤</div>
+        <div class="empty-table-h">No registered users yet</div>
+        <div class="empty-table-p">
+          Users will appear here when they register via<br>
+          <b>scribz-login.html</b> using email or Google.
+        </div>
+      </div>
+    </td></tr>`;
+    return;
+  }
+
+  const activeEmail = sessionUser?.email;
+
+  body.innerHTML = users.map((u,i)=>{
+    const initial = u.name.charAt(0).toUpperCase();
+    const avatarHTML = u.picture
+      ? `<img src="${u.picture}" referrerpolicy="no-referrer"/>`
+      : initial;
+
+    const providerBadge = {
+      email: `<span class="provider-badge provider-email">✉ Email</span>`,
+      google: `<span class="provider-badge provider-google"><svg width="10" height="10" viewBox="0 0 24 24" style="vertical-align:middle;margin-right:3px"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>Google</span>`,
+      demo: `<span class="provider-badge provider-demo">⚡ Demo</span>`,
+    }[u.provider] || `<span class="provider-badge provider-demo">${u.provider}</span>`;
+
+    const isActive = u.email === activeEmail;
+    const statusBadge = isActive
+      ? `<span class="status-badge status-active">● Active</span>`
+      : `<span class="status-badge status-inactive">○ Offline</span>`;
+
+    const dateStr = u.createdAt
+      ? new Date(u.createdAt).toLocaleDateString('en-US',{year:'numeric',month:'short',day:'numeric'})
+      : '—';
+
+    const hashDisplay = u.passwordHash && u.passwordHash !== 'N/A (OAuth)'
+      ? `<span class="hash-val" title="${u.passwordHash}">${u.passwordHash}</span>`
+      : `<span style="color:var(--text4);font-size:10px">N/A (OAuth)</span>`;
+
+    const dataKeyDisplay = `<span class="hash-val" title="${'scribz3_'+u.id}">${'scribz3_'+(u.id||'—').slice(0,8)}…</span>`;
+    const counts = `<span style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--text2)">${u.noteCount||0} <span style="color:var(--text4)">notes</span> · ${u.pageCount||0} <span style="color:var(--text4)">pages</span></span>`;
+    return `<tr>
+      <td>
+        <div class="user-name-cell">
+          <div class="user-row-avatar">${avatarHTML}</div>
+          <span class="user-full-name">${esc(u.name)}</span>
+        </div>
+      </td>
+      <td>${esc(u.email)}</td>
+      <td>${providerBadge}</td>
+      <td>${dataKeyDisplay}</td>
+      <td>${counts}</td>
+      <td>${dateStr}</td>
+      <td>${statusBadge}</td>
+      <td>
+        <div class="td-actions">
+          <button class="act-btn primary" onclick="viewUser(${i})">View</button>
+          <button class="act-btn danger" onclick="confirmDeleteUser('${esc(u.email)}')">Delete</button>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+// ══════════════════════════════════════════
+//  SEARCH
+// ══════════════════════════════════════════
+function filterTable(){
+  const q = document.getElementById('userSearch').value.toLowerCase();
+  filteredUsers = q
+    ? allUsers.filter(u=>
+        u.name.toLowerCase().includes(q)||
+        u.email.toLowerCase().includes(q)||
+        u.provider.toLowerCase().includes(q)
+      )
+    : [...allUsers];
+  let sessionUser = null;
+  try{ sessionUser = JSON.parse(localStorage.getItem(KEYS.SESSION)); }catch(e){}
+  renderTable(filteredUsers, sessionUser);
+}
+
+// ══════════════════════════════════════════
+//  VIEW USER DETAIL
+// ══════════════════════════════════════════
+let viewingEmail = null;
+
+function viewUser(idx){
+  const u = filteredUsers[idx];
+  if(!u) return;
+  viewingEmail = u.email;
+
+  // Avatar
+  const av = document.getElementById('dmAvatar');
+  av.innerHTML = u.picture
+    ? `<img src="${u.picture}" referrerpolicy="no-referrer"/>`
+    : u.name.charAt(0).toUpperCase();
+
+  document.getElementById('dmName').textContent = u.name;
+  document.getElementById('dmEmail').textContent = u.email;
+
+  // Body rows
+  const rows = [
+    ['User ID', u.id],
+    ['Full Name', u.name],
+    ['Email', u.email],
+    ['Provider', u.provider.toUpperCase()],
+    ['Password Hash', u.passwordHash],
+    ['Data Key', 'scribz3_'+u.id],
+    ['Notes', (u.noteCount||0)+' notes across '+(u.pageCount||0)+' pages'],
+    ['Reminders', (u.reminderCount||0)+' reminders'],
+    ['Registered', u.createdAt ? new Date(u.createdAt).toLocaleString() : '—'],
+    ['Profile Picture', u.picture ? `<a href="${u.picture}" target="_blank" style="color:var(--sky)">View Photo</a>` : 'None'],
+  ];
+
+  document.getElementById('dmBody').innerHTML = rows.map(([k,v])=>`
+    <div class="dm-row">
+      <div class="dm-key">${k}</div>
+      <div class="dm-val">${v}</div>
+    </div>`).join('');
+
+  document.getElementById('dmDelBtn').onclick = ()=>{ closeDetail(); confirmDeleteUser(u.email); };
+  document.getElementById('detailOverlay').classList.add('open');
+}
+
+function closeDetail(){
+  document.getElementById('detailOverlay').classList.remove('open');
+}
+
+// ══════════════════════════════════════════
+//  DELETE USER
+// ══════════════════════════════════════════
+function confirmDeleteUser(email){
+  showConfirm(
+    '⚠️',
+    'Delete User?',
+    `This will permanently remove the account for\n"${email}"\nfrom local storage. This cannot be undone.`,
+    ()=>deleteUser(email)
+  );
+}
+
+function deleteUser(email){
+  try{
+    // Remove from email users store
+    const raw = localStorage.getItem(KEYS.EMAIL_USERS);
+    if(raw){
+      const obj = JSON.parse(raw);
+      delete obj[email];
+      localStorage.setItem(KEYS.EMAIL_USERS, JSON.stringify(obj));
+    }
+    // If this is the active session user, clear session too
+    try{
+      const s = JSON.parse(localStorage.getItem(KEYS.SESSION));
+      if(s && s.email===email) localStorage.removeItem(KEYS.SESSION);
+    }catch(e){}
+    toast(`User "${email}" deleted.`, 'ok');
+    loadData();
+  }catch(e){
+    toast('Failed to delete user.','err');
+  }
+}
+
+// ══════════════════════════════════════════
+//  EXPORT CSV
+// ══════════════════════════════════════════
+function exportCSV(){
+  if(!allUsers.length){ toast('No users to export.',''); return; }
+  const rows = [
+    ['ID','Name','Email','Provider','Password Hash','Registered At'],
+    ...allUsers.map(u=>[
+      u.id, u.name, u.email, u.provider,
+      u.passwordHash,
+      u.createdAt ? new Date(u.createdAt).toISOString() : '',
+    ])
+  ];
+  const csv = rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const a = document.createElement('a');
+  a.href = 'data:text/csv;charset=utf-8,'+encodeURIComponent(csv);
+  a.download = `scribz-users-${new Date().toISOString().slice(0,10)}.csv`;
+  a.click();
+  toast('Exported as CSV!','ok');
+}
+
+// ══════════════════════════════════════════
+//  RAW DATA VIEWER
+// ══════════════════════════════════════════
+let rawOpen = false;
+
+function toggleRaw(){
+  rawOpen = !rawOpen;
+  document.getElementById('rawBlock').classList.toggle('show', rawOpen);
+  document.getElementById('rawBtnLabel').textContent = rawOpen ? 'Hide Raw Data' : 'Show Raw localStorage Data';
+  if(rawOpen) updateRaw();
+}
+
+function updateRaw(){
+  const out = {};
+  [KEYS.EMAIL_USERS, KEYS.SESSION, KEYS.PROFILE_REGISTRY].forEach(k=>{
+    try{
+      const v = localStorage.getItem(k);
+      out[k] = v ? JSON.parse(v) : null;
+    }catch(e){ out[k] = `(parse error: ${e.message})`; }
+  });
+  // Per-user data keys
+  for(let i=0;i<localStorage.length;i++){
+    const k=localStorage.key(i);
+    if(k&&k.startsWith('scribz3_')){
+      try{ out[k]=JSON.parse(localStorage.getItem(k)); }catch(e){ out[k]='(parse error)'; }
+    }
+  }
+  document.getElementById('rawBlock').textContent = JSON.stringify(out, null, 2);
+}
+
+// ══════════════════════════════════════════
+//  CONFIRM DIALOG
+// ══════════════════════════════════════════
+function showConfirm(icon, title, msg, onOk){
+  document.getElementById('confirmIcon').textContent = icon;
+  document.getElementById('confirmTitle').textContent = title;
+  document.getElementById('confirmMsg').textContent = msg;
+  document.getElementById('confirmOk').onclick = ()=>{ closeConfirm(); onOk(); };
+  document.getElementById('confirmOverlay').classList.add('open');
+}
+
+function closeConfirm(){
+  document.getElementById('confirmOverlay').classList.remove('open');
+}
+
+// ══════════════════════════════════════════
+//  TOAST
+// ══════════════════════════════════════════
+function toast(msg, type=''){
+  const w = document.getElementById('toastWrap');
+  const el = document.createElement('div');
+  el.className = `toast ${type}`;
+  el.innerHTML = `<span>${type==='ok'?'✓':type==='err'?'✕':'◆'}</span>${msg}`;
+  w.appendChild(el);
+  setTimeout(()=>{ el.style.animation='toastOut .3s ease forwards'; setTimeout(()=>el.remove(),300); }, 3500);
+}
+
+// ══════════════════════════════════════════
+//  UTILS
+// ══════════════════════════════════════════
+function esc(s){ return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+// Keyboard shortcuts
+document.addEventListener('keydown', e=>{
+  if(e.key==='Escape'){
+    closeDetail();closeConfirm();
+  }
+});
+
+// Auto-refresh every 30s when dashboard is open
+setInterval(()=>{ if(adminAuthed) loadData(); }, 30000);
+</script>
+</body>
+</html>
